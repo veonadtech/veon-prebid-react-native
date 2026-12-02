@@ -70,7 +70,7 @@ allprojects {
 }
 ```
 
-3. Set `kotlinVersion` to `2.3.0` in the Android project. The Prebid Android 0.5.5 dependencies contain Kotlin 2.3 metadata, which the previous Kotlin 2.1 compiler cannot read.
+3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Prebid Android SDK 0.5.5.1-legacy with the legacy Google Mobile Ads SDK.
 
 ## Usage
 
@@ -376,7 +376,7 @@ interface RewardData {
 **Solution:** Add JitPack repository to `android/build.gradle`
 
 **Issue:** Ads not showing
-**Solution:** Check LogCat for `VeonPrebidRN` logs. A GAM `network error` is the Android Next-Gen SDK's general message for its network error code; it does not include the original request failure. Check the GAM ad unit ID and network setup.
+**Solution:** Check LogCat for `VeonPrebidRN` logs. Check the GAM ad unit ID and network setup when a GAM request fails.
 
 ### iOS
 

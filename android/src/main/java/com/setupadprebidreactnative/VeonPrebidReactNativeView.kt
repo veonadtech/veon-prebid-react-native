@@ -14,14 +14,14 @@ import com.facebook.react.uimanager.events.RCTEventEmitter
 import org.prebid.mobile.AdSize
 import org.prebid.mobile.api.data.SdkType
 import org.prebid.mobile.api.exceptions.AdException
-import org.prebid.mobile.api.multiloadercommon.MultiBannerViewListener
-import org.prebid.mobile.api.multiloadercommon.MultiInterstitialAdListener
-import org.prebid.mobile.api.multiloadernextgen.MultiBannerLoaderNextGenGam
-import org.prebid.mobile.api.multiloadernextgen.MultiInterstitialAdLoaderNextGenGam
+import org.prebid.mobile.api.multiadloader.MultiBannerLoader
+import org.prebid.mobile.api.multiadloader.MultiInterstitialAdLoader
+import org.prebid.mobile.api.multiadloader.listeners.MultiBannerViewListener
+import org.prebid.mobile.api.multiadloader.listeners.MultiInterstitialAdListener
 import org.prebid.mobile.api.rendering.BannerView
 import org.prebid.mobile.api.rendering.RewardedAdUnit
 import org.prebid.mobile.api.rendering.listeners.RewardedAdUnitListener
-import org.prebid.mobile.eventhandlers.nextgen.NextGenRewardedEventHandler
+import org.prebid.mobile.eventhandlers.GamRewardedEventHandler
 import org.prebid.mobile.rendering.bidding.data.bid.Bid
 import org.prebid.mobile.rendering.bidding.interfaces.RewardedEventHandler
 import org.prebid.mobile.rendering.bidding.listeners.RewardedVideoEventListener
@@ -32,8 +32,8 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   private val TAG = "VeonPrebidRN"
 
   // Ad loaders
-  private var bannerLoader: MultiBannerLoaderNextGenGam? = null
-  private var interstitialLoader: MultiInterstitialAdLoaderNextGenGam? = null
+  private var bannerLoader: MultiBannerLoader? = null
+  private var interstitialLoader: MultiInterstitialAdLoader? = null
   private var rewardedAdUnit: RewardedAdUnit? = null
   @Volatile private var rewardedSource: SdkType? = null
   private val rewardedRewardSent = AtomicBoolean(false)
@@ -200,7 +200,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "Creating banner loader - size: ${width}x${height}, configId: $configId, adUnitId: $adUnitId, refresh: $refreshInterval")
 
     try {
-      bannerLoader = MultiBannerLoaderNextGenGam(
+      bannerLoader = MultiBannerLoader(
         context = context,
         adSize = AdSize(width, height),
         configId = configId,
@@ -208,7 +208,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         autoRefreshDelay = refreshInterval
       )
 
-      Log.d(TAG, "MultiBannerLoaderNextGenGam created successfully")
+      Log.d(TAG, "MultiBannerLoader created successfully")
 
       bannerLoader?.setListener(object : MultiBannerViewListener {
         override fun onAdLoaded(view: View, sdk: SdkType) {
@@ -299,13 +299,13 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "Creating interstitial loader")
 
     try {
-      interstitialLoader = MultiInterstitialAdLoaderNextGenGam(
+      interstitialLoader = MultiInterstitialAdLoader(
         context = reactContext.currentActivity ?: reactContext,
         configId = configId,
         gamAdUnitId = adUnitId
       )
 
-      Log.d(TAG, "MultiInterstitialAdLoaderNextGenGam created successfully")
+      Log.d(TAG, "MultiInterstitialAdLoader created successfully")
 
       interstitialLoader?.setListener(object : MultiInterstitialAdListener {
         override fun onAdLoaded(sdk: SdkType) {
@@ -518,7 +518,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   }
 
   private inner class TrackedRewardedEventHandler(activity: android.app.Activity, adUnitId: String) : RewardedEventHandler {
-    private val delegate = NextGenRewardedEventHandler(activity, adUnitId)
+    private val delegate = GamRewardedEventHandler(activity, adUnitId)
     @Volatile private var hadPrebidBid = false
 
     override fun setRewardedEventListener(listener: RewardedVideoEventListener) {
