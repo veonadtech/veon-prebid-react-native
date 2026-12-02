@@ -560,7 +560,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         override fun onUserEarnedReward() {
           Log.d(TAG, "GAM rewarded reward callback received")
           skipPrematureRewardedClose = true
-          // Ignore an extra Closed in the same callback turn as Reward.
+          // SDK 0.5.5 emits an extra Closed in the same callback turn as Reward.
           // Clear the guard on the next turn so a later genuine dismissal is
           // still forwarded if that SDK behavior is corrected.
           mainHandler.post { skipPrematureRewardedClose = false }
