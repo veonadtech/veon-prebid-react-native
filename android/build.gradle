@@ -84,7 +84,7 @@ dependencies {
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 
   // Google Mobile Ads (AdManager)
-  implementation 'com.google.android.gms:play-services-ads:22.2.0'
+  implementation 'com.google.android.gms:play-services-ads:23.6.0'
 
   // Veon Prebid SDK
   implementation 'com.github.veonadtech.prebid-android-sdk:core:0.5.5.1-legacy'

@@ -3,7 +3,7 @@
 ## 0.7.1
 
 ### Changed
-* Android: reverted the Next-Gen Google Mobile Ads integration to `play-services-ads` and the legacy `eventhandlers` artifact. Banner and interstitial use `MultiBannerLoader` and `MultiInterstitialAdLoader`; rewarded uses `GamRewardedEventHandler`.
+* Android: reverted the Next-Gen Google Mobile Ads integration to `play-services-ads:23.6.0` and the legacy `eventhandlers` artifact. Banner and interstitial use `MultiBannerLoader` and `MultiInterstitialAdLoader`; rewarded uses `GamRewardedEventHandler`.
 * Android: updated Veon Prebid SDK to `0.5.5.1-legacy` and set Kotlin to `2.1.20`. Restored the legacy Google Mobile Ads compatibility check and the library's `minSdkVersion` of 21.
 * Android: aligned multi-loader and listener imports with the classes provided by the legacy SDK.
 
