@@ -16,6 +16,10 @@ RCT_CUSTOM_VIEW_PROPERTY(adUnitId, NSString, UIView) {
     [view setValue:[RCTConvert NSString:json] forKey:@"adUnitIdValue"];
 }
 
+RCT_CUSTOM_VIEW_PROPERTY(yangoAdUnitId, NSString, UIView) {
+    [view setValue:[RCTConvert NSString:json] forKey:@"yangoAdUnitIdValue"];
+}
+
 RCT_CUSTOM_VIEW_PROPERTY(width, NSNumber, UIView) {
     [view setValue:[RCTConvert NSNumber:json] forKey:@"widthValue"];
 }

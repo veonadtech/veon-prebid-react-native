@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
   s.homepage     = "https://github.com/veonadtech/veon-prebid-react-native"
   s.license      = "MIT"
   s.authors      = { "Veon" => "info@veon.com" }
-  s.platforms    = { :ios => "12.0" }
+  s.platforms    = { :ios => "13.0" }
   s.source       = { :git => "https://github.com/veonadtech/veon-prebid-react-native.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift}"
@@ -22,12 +22,6 @@ Pod::Spec.new do |s|
 
   # Fabric (New Architecture) dependencies
   install_modules_dependencies(s)
-  s.dependency "Google-Mobile-Ads-SDK", "13.6.0"
-  s.dependency "VeonPrebidMobileGAMEventHandlers", "0.5.3"
-  s.dependency "VeonPrebidMobile", "0.5.3"
-  s.dependency "VeonPrebidMultiAdLoader", "0.5.3"
-  s.dependency "VeonPrebidMultiAdLoaderGAM", "0.5.3"
-  s.dependency "VeonPrebidRemoteConfig", "0.5.3"
 
   s.static_framework = true
   s.swift_version = "5.0"
@@ -37,6 +31,8 @@ Pod::Spec.new do |s|
     'SWIFT_OBJC_INTERFACE_HEADER_NAME' => 'VeonPrebidReactNative-Swift.h',
     'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386',
     'OTHER_SWIFT_FLAGS' => '$(inherited) -no-verify-emitted-module-interface',
+    'SWIFT_INCLUDE_PATHS' => '$(inherited) $(PODS_CONFIGURATION_BUILD_DIR)',
+    'FRAMEWORK_SEARCH_PATHS' => '$(inherited) $(PODS_CONFIGURATION_BUILD_DIR)',
   }
 
   # When consumer uses `use_frameworks!`, headers are inside .framework bundles

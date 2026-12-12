@@ -61,7 +61,12 @@ class VeonPrebidReactNativeViewManager(
     @ReactProp(name = "adUnitId")
     override fun setAdUnitId(view: VeonPrebidReactNativeView, adUnitId: String?) {
         Log.d(TAG, "Setting ad unit ID: $adUnitId")
-        view.setAdUnitId(adUnitId ?: return)
+        view.setAdUnitId(adUnitId)
+    }
+
+    @ReactProp(name = "yangoAdUnitId")
+    override fun setYangoAdUnitId(view: VeonPrebidReactNativeView, yangoAdUnitId: String?) {
+        view.setYangoAdUnitId(yangoAdUnitId)
     }
 
     /**

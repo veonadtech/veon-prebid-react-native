@@ -11,6 +11,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.events.RCTEventEmitter
+import com.yandex.mobile.ads.common.ImpressionData
 import org.prebid.mobile.AdSize
 import org.prebid.mobile.api.data.SdkType
 import org.prebid.mobile.api.exceptions.AdException
@@ -26,6 +27,7 @@ import org.prebid.mobile.rendering.bidding.data.bid.Bid
 import org.prebid.mobile.rendering.bidding.interfaces.RewardedEventHandler
 import org.prebid.mobile.rendering.bidding.listeners.RewardedVideoEventListener
 import org.prebid.mobile.rendering.interstitial.rewarded.Reward
+import org.prebid.mobile.configuration.SdkConfigHolder
 import java.util.concurrent.atomic.AtomicBoolean
 
 class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameLayout(reactContext) {
@@ -45,6 +47,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   private var adType: String? = null
   private var configId: String? = null
   private var adUnitId: String? = null
+  private var yangoAdUnitId: String? = null
   private var width: Int = 0
   private var height: Int = 0
   private var refreshInterval: Int = 30
@@ -100,9 +103,13 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "ConfigId set: $id")
   }
 
-  fun setAdUnitId(id: String) {
+  fun setAdUnitId(id: String?) {
     this.adUnitId = id
     Log.d(TAG, "AdUnitId set: $id")
+  }
+
+  fun setYangoAdUnitId(id: String?) {
+    yangoAdUnitId = id
   }
 
   fun setAdWidth(w: Int) {
@@ -122,13 +129,14 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
   fun loadBanner() {
     Log.d(TAG, "loadBanner called - configId=$configId, adUnitId=$adUnitId")
-    val (cfg, aid) = requireParams("load banner") ?: return
+    val cfg = requireAuctionParams("load banner") ?: return
+    val aid = adUnitId
 
     // Ensure banner creation and loading happens on the main thread.
     // Prebid OMID SDK registers a ContentObserver on the calling thread's Looper;
     // if that thread is not main, WebView calls from the observer will crash.
     runOnMainThread {
-      bannerFailures.reset()
+      bannerFailures.reset(activeSources())
       if (bannerLoader == null) {
         Log.d(TAG, "Banner loader is null, creating new one")
         createBannerLoader(cfg, aid)
@@ -196,7 +204,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     }
   }
 
-  private fun createBannerLoader(configId: String, adUnitId: String) {
+  private fun createBannerLoader(configId: String, adUnitId: String?) {
     Log.d(TAG, "Creating banner loader - size: ${width}x${height}, configId: $configId, adUnitId: $adUnitId, refresh: $refreshInterval")
 
     try {
@@ -205,6 +213,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         adSize = AdSize(width, height),
         configId = configId,
         gamAdUnitId = adUnitId,
+        yandexAdUnitId = yangoAdUnitId,
         autoRefreshDelay = refreshInterval
       )
 
@@ -226,7 +235,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
           }
         }
 
-        override fun onAdFailed(bannerView: BannerView?, error: String?, sdk: SdkType?) {
+        override fun onAdFailed(error: String?, sdk: SdkType?) {
           val errorMsg = error ?: "Unknown error"
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Banner FAILED: $errorMsg (SDK: $sdkName)")
@@ -249,9 +258,13 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
           sendEvent("onAdDisplayed", sdk)
         }
 
-        override fun onImpression(sdk: SdkType) {
+        override fun onImpression(impressionData: ImpressionData?, sdk: SdkType) {
           Log.d(TAG, "Banner impression from ${sdk.name}")
         }
+
+        override fun onLeftApplication(sdk: SdkType) = Unit
+
+        override fun onReturnedToApplication(sdk: SdkType) = Unit
 
         override fun onAdOpened(sdk: SdkType) {
           Log.d(TAG, "Banner opened from ${sdk.name}")
@@ -267,10 +280,11 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
   fun loadInterstitial() {
     Log.d(TAG, "loadInterstitial called")
-    val (cfg, aid) = requireParams("load interstitial") ?: return
+    val cfg = requireAuctionParams("load interstitial") ?: return
+    val aid = adUnitId
 
     runOnMainThread {
-      interstitialFailures.reset()
+      interstitialFailures.reset(activeSources())
       if (interstitialLoader == null) {
         createInterstitialLoader(cfg, aid)
       }
@@ -295,14 +309,15 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     destroyInterstitialLoader()
   }
 
-  private fun createInterstitialLoader(configId: String, adUnitId: String) {
+  private fun createInterstitialLoader(configId: String, adUnitId: String?) {
     Log.d(TAG, "Creating interstitial loader")
 
     try {
       interstitialLoader = MultiInterstitialAdLoader(
         context = reactContext.currentActivity ?: reactContext,
         configId = configId,
-        gamAdUnitId = adUnitId
+        gamAdUnitId = adUnitId,
+        yandexAdUnitId = yangoAdUnitId
       )
 
       Log.d(TAG, "MultiInterstitialAdLoader created successfully")
@@ -342,6 +357,8 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
           Log.d(TAG, "Interstitial closed from ${sdk.name}")
           sendEvent("onAdClosed", sdk)
         }
+
+        override fun onImpression(impressionData: ImpressionData?, sdk: SdkType) = Unit
       })
 
       Log.d(TAG, "Interstitial listener set successfully")
@@ -353,6 +370,9 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
   fun loadRewarded() {
     Log.d(TAG, "loadRewarded called - configId=$configId, adUnitId=$adUnitId")
+    if (!yangoAdUnitId.isNullOrBlank()) {
+      sendEvent("onAdSourceFailed", "Yango rewarded is not supported by the native SDK", SdkType.YANDEX)
+    }
     val (cfg, aid) = requireParams("load rewarded") ?: return
 
     runOnMainThread {
@@ -499,14 +519,31 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     return cfg to aid
   }
 
+  private fun requireAuctionParams(operation: String): String? {
+    val cfg = configId
+    if (cfg.isNullOrBlank() || (adUnitId.isNullOrBlank() && yangoAdUnitId.isNullOrBlank())) {
+      sendEvent("onAdFailed", "Cannot $operation: configId and at least one ad unit ID are required")
+      return null
+    }
+    return cfg
+  }
+
+  private fun activeSources(): Set<SdkType> = buildSet {
+    add(SdkType.PREBID)
+    if (!adUnitId.isNullOrBlank()) add(SdkType.GAM)
+    if (!yangoAdUnitId.isNullOrBlank()) add(SdkType.YANDEX)
+  }.intersect(SdkConfigHolder.priorityOrderSDK.toSet())
+
   // The handler reports which ad actually won before the RewardedAdUnit callback.
   private fun rewardedSdkType(): SdkType? {
     return rewardedSource
   }
 
-  // The two configured sources load independently. A failure is final only when
-  // both Prebid and GAM have failed in the current load cycle.
+  // Configured sources load independently. A failure is final when every source
+  // in the current load cycle has failed.
   private fun reportSourceFailure(failures: SourceFailureTracker, sdk: SdkType?, error: String) {
+    if (sdk == SdkType.YANDEX && yangoAdUnitId.isNullOrBlank()) return
+    if (sdk == SdkType.GAM && adUnitId.isNullOrBlank()) return
     sendEvent("onAdSourceFailed", error, sdk)
     failures.record(sdk, error)?.let { sendEvent("onAdFailed", it) }
   }

@@ -28,6 +28,8 @@ extension VeonPrebidReactNativeView: VeonMultiBannerAdLoaderDelegate {
 
     func bannerLoader(_ loader: VeonMultiBannerAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard bannerLoader === loader else { return }
+        if sdk == .yandex && adParameters.yangoAdUnitId == nil { return }
+        if sdk == .gam && adParameters.adUnitId == nil { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Banner failed from \(sdk.rawValue): \(message)")
         bannerSourceErrors.append(message)
@@ -100,6 +102,8 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard interstitialLoader === loader else { return }
+        if sdk == .yandex && adParameters.yangoAdUnitId == nil { return }
+        if sdk == .gam && adParameters.adUnitId == nil { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Interstitial failed from \(sdk.rawValue): \(message)")
         interstitialSourceErrors.append(message)

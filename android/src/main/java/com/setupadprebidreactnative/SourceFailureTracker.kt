@@ -2,11 +2,15 @@ package com.setupadprebidreactnative
 
 import org.prebid.mobile.api.data.SdkType
 
-/** Tracks failures of the two configured sources in one load cycle. */
+/** Tracks failures of the configured sources in one load cycle. */
 internal class SourceFailureTracker {
   private val failures = mutableMapOf<SdkType, String>()
+  private var expectedSources = setOf(SdkType.PREBID, SdkType.GAM)
 
-  fun reset() = failures.clear()
+  fun reset(sources: Set<SdkType> = expectedSources) {
+    failures.clear()
+    expectedSources = sources
+  }
 
   /** Returns an error only when no source can fill the ad. */
   fun record(sdk: SdkType?, error: String): String? {
@@ -14,8 +18,9 @@ internal class SourceFailureTracker {
       reset()
       return error
     }
+    if (sdk !in expectedSources) return null
     failures[sdk] = error
-    if (!failures.containsKey(SdkType.PREBID) || !failures.containsKey(SdkType.GAM)) return null
+    if (!failures.keys.containsAll(expectedSources)) return null
     val finalError = failures.values.joinToString("; ")
     reset()
     return finalError

@@ -24,4 +24,12 @@ class SourceFailureTrackerTest {
     val tracker = SourceFailureTracker()
     assertEquals("loader error", tracker.record(null, "loader error"))
   }
+
+  @Test fun yangoFailureWaitsForAllConfiguredSources() {
+    val tracker = SourceFailureTracker()
+    tracker.reset(setOf(SdkType.PREBID, SdkType.GAM, SdkType.YANDEX))
+    assertNull(tracker.record(SdkType.PREBID, "no bid"))
+    assertNull(tracker.record(SdkType.GAM, "no fill"))
+    assertEquals("no bid; no fill; yango error", tracker.record(SdkType.YANDEX, "yango error"))
+  }
 }

@@ -16,6 +16,7 @@ const VeonPrebidAd = forwardRef<AdController, VeonPrebidAdProps>(
       adType,
       configId,
       adUnitId,
+      yangoAdUnitId,
       width,
       height,
       refreshInterval = 30,
@@ -150,6 +151,7 @@ const VeonPrebidAd = forwardRef<AdController, VeonPrebidAdProps>(
           adType={adType}
           configId={configId}
           adUnitId={adUnitId}
+          yangoAdUnitId={yangoAdUnitId}
           width={width as number}
           height={height as number}
           refreshInterval={refreshInterval as number}
