@@ -34,8 +34,8 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   private val TAG = "VeonPrebidRN"
 
   // Ad loaders
-  private var bannerLoader: MultiBannerLoader? = null
-  private var interstitialLoader: MultiInterstitialAdLoader? = null
+  @Volatile private var bannerLoader: MultiBannerLoader? = null
+  @Volatile private var interstitialLoader: MultiInterstitialAdLoader? = null
   private var rewardedAdUnit: RewardedAdUnit? = null
   @Volatile private var rewardedSource: SdkType? = null
   private val rewardedRewardSent = AtomicBoolean(false)
@@ -208,7 +208,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "Creating banner loader - size: ${width}x${height}, configId: $configId, adUnitId: $adUnitId, refresh: $refreshInterval")
 
     try {
-      bannerLoader = MultiBannerLoader(
+      val loader = MultiBannerLoader(
         context = context,
         adSize = AdSize(width, height),
         configId = configId,
@@ -216,49 +216,60 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         yandexAdUnitId = yangoAdUnitId,
         autoRefreshDelay = refreshInterval
       )
+      bannerLoader = loader
 
       Log.d(TAG, "MultiBannerLoader created successfully")
 
-      bannerLoader?.setListener(object : MultiBannerViewListener {
+      loader.setListener(object : MultiBannerViewListener {
         override fun onAdLoaded(view: View, sdk: SdkType) {
-          bannerFailures.clear()
-          Log.d(TAG, "Banner LOADED from ${sdk.name}, isBannerShowing=$isBannerShowing")
-          adView = view
-          sendEvent("onAdLoaded", sdk)
+          runOnMainThread {
+            if (bannerLoader !== loader) return@runOnMainThread
+            bannerFailures.clear()
+            Log.d(TAG, "Banner LOADED from ${sdk.name}, isBannerShowing=$isBannerShowing")
+            adView = view
+            sendEvent("onAdLoaded", sdk)
 
-          // Auto-refresh: if banner was already displayed, replace old view with new one
-          if (isBannerShowing) {
-            Log.d(TAG, "Banner refresh detected - auto-replacing displayed view")
-            post {
-              showBanner()
+            // Auto-refresh: if banner was already displayed, replace old view with new one
+            if (isBannerShowing) {
+              Log.d(TAG, "Banner refresh detected - auto-replacing displayed view")
+              post {
+                if (bannerLoader === loader) showBanner()
+              }
             }
           }
         }
 
         override fun onAdFailed(error: String?, sdk: SdkType?) {
+          if (bannerLoader !== loader) return
           val errorMsg = error ?: "Unknown error"
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Banner FAILED: $errorMsg (SDK: $sdkName)")
-          runOnMainThread { reportSourceFailure(bannerFailures, sdk, errorMsg) }
+          runOnMainThread {
+            if (bannerLoader === loader) reportSourceFailure(bannerFailures, sdk, errorMsg)
+          }
         }
 
         override fun onAdClicked(bannerView: BannerView?, sdk: SdkType) {
+          if (bannerLoader !== loader) return
           Log.d(TAG, "Banner clicked from ${sdk.name}")
           sendEvent("onAdClicked", sdk)
         }
 
         override fun onAdClosed(bannerView: BannerView?, sdk: SdkType) {
+          if (bannerLoader !== loader) return
           Log.d(TAG, "Banner closed from ${sdk.name}")
           sendEvent("onAdClosed", sdk)
         }
 
         override fun onAdDisplayed(bannerAdView: BannerView?, sdk: SdkType) {
+          if (bannerLoader !== loader) return
           this@VeonPrebidReactNativeView.bannerView = bannerAdView
           Log.d(TAG, "Banner DISPLAYED from ${sdk.name}")
           sendEvent("onAdDisplayed", sdk)
         }
 
         override fun onImpression(impressionData: ImpressionData?, sdk: SdkType) {
+          if (bannerLoader !== loader) return
           Log.d(TAG, "Banner impression from ${sdk.name}")
           if (sdk == SdkType.YANDEX) sendEvent("onAdDisplayed", sdk)
         }
@@ -268,6 +279,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         override fun onReturnedToApplication(sdk: SdkType) = Unit
 
         override fun onAdOpened(sdk: SdkType) {
+          if (bannerLoader !== loader) return
           Log.d(TAG, "Banner opened from ${sdk.name}")
         }
       })
@@ -313,35 +325,44 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "Creating interstitial loader")
 
     try {
-      interstitialLoader = MultiInterstitialAdLoader(
+      val loader = MultiInterstitialAdLoader(
         context = reactContext.currentActivity ?: reactContext,
         configId = configId,
         gamAdUnitId = adUnitId,
         yandexAdUnitId = yangoAdUnitId
       )
+      interstitialLoader = loader
 
       Log.d(TAG, "MultiInterstitialAdLoader created successfully")
 
-      interstitialLoader?.setListener(object : MultiInterstitialAdListener {
+      loader.setListener(object : MultiInterstitialAdListener {
         override fun onAdLoaded(sdk: SdkType) {
-          interstitialFailures.clear()
-          Log.d(TAG, "Interstitial LOADED from ${sdk.name}")
-          sendEvent("onAdLoaded", sdk)
+          runOnMainThread {
+            if (interstitialLoader !== loader) return@runOnMainThread
+            interstitialFailures.clear()
+            Log.d(TAG, "Interstitial LOADED from ${sdk.name}")
+            sendEvent("onAdLoaded", sdk)
+          }
         }
 
         override fun onAdDisplayed(sdk: SdkType) {
+          if (interstitialLoader !== loader) return
           Log.d(TAG, "Interstitial DISPLAYED from ${sdk.name}")
           sendEvent("onAdDisplayed", sdk)
         }
 
         override fun onAdFailed(error: String?, sdk: SdkType?) {
+          if (interstitialLoader !== loader) return
           val errorMsg = error ?: "Unknown error"
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Interstitial FAILED: $errorMsg (SDK: $sdkName)")
-          runOnMainThread { reportSourceFailure(interstitialFailures, sdk, errorMsg) }
+          runOnMainThread {
+            if (interstitialLoader === loader) reportSourceFailure(interstitialFailures, sdk, errorMsg)
+          }
         }
 
         override fun onAdFailedToShow(error: String?, sdk: SdkType?) {
+          if (interstitialLoader !== loader) return
           val errorMsg = error ?: "Unknown error"
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Interstitial FAILED TO SHOW: $errorMsg (SDK: $sdkName)")
@@ -349,11 +370,13 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         }
 
         override fun onAdClicked(sdk: SdkType) {
+          if (interstitialLoader !== loader) return
           Log.d(TAG, "Interstitial clicked from ${sdk.name}")
           sendEvent("onAdClicked", sdk)
         }
 
         override fun onAdClosed(sdk: SdkType) {
+          if (interstitialLoader !== loader) return
           Log.d(TAG, "Interstitial closed from ${sdk.name}")
           sendEvent("onAdClosed", sdk)
         }
@@ -669,10 +692,12 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   }
 
   private fun destroyBannerLoader() {
+    val loader = bannerLoader
+    bannerLoader = null
     try {
       removeAllViews()
       bannerView?.destroy()
-      bannerLoader?.destroy()
+      loader?.destroy()
       Log.d(TAG, "Banner loader destroyed")
     } catch (e: Exception) {
       Log.w(TAG, "Error destroying banner: $e")
@@ -685,8 +710,10 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   }
 
   private fun destroyInterstitialLoader() {
+    val loader = interstitialLoader
+    interstitialLoader = null
     try {
-      interstitialLoader?.destroy()
+      loader?.destroy()
       Log.d(TAG, "Interstitial loader destroyed")
     } catch (e: Exception) {
       Log.w(TAG, "Error destroying interstitial: $e")
