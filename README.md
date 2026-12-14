@@ -29,24 +29,33 @@ yarn add setupad-prebid-react-native
 <string>ca-app-pub-################~##########</string>
 ```
 
-2. Add SKAdNetworkItems (see [Google's documentation](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/quick-start#update_your_infoplist))
+2. Add the SKAdNetwork IDs required by [Google](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/quick-start#update_your_infoplist) and [Yandex](https://ads.yandex.com/helpcenter/en/dev/ios/skadnetwork) to the app's `Info.plist`.
 
-3. After installing or updating this React Native package, resolve iOS dependencies:
+3. In the app's `ios/Podfile`, load the SPM helper from the installed package:
+
+```ruby
+require_relative '../node_modules/setupad-prebid-react-native/ios/VeonPrebidSPM'
+```
+
+Inside the existing `post_install` block, after `react_native_post_install`, add:
+
+```ruby
+VeonPrebidSPM.link(installer)
+```
+
+4. Resolve the React Native bridge and native Swift packages:
 
 ```bash
 cd ios && pod install
 ```
 
-The adapter's podspec installs `VeonPrebidMobile`,
-`VeonPrebidMobileGAMEventHandlers`, `VeonPrebidMultiAdLoader`,
-`VeonPrebidMultiAdLoaderGAM`, and `VeonPrebidRemoteConfig` 0.5.3, plus
-`Google-Mobile-Ads-SDK` 13.6.0. On iOS, banner and interstitial ads use
-the Multi Ad Loader to request Prebid and GAM independently; rewarded ads use
-the existing Prebid/GAM integration. `configHost` supplies the iOS remote
-configuration URL for the loader's source priority. The SDK fetches it in the
-background; until it arrives, the loader uses its default priority.
-Do not add these pods separately to your Podfile. If your app uses
+The bridge still uses CocoaPods. `VeonPrebidSPM.link(installer)` links Veon SDK
+0.5.3 and Google Mobile Ads 13.6.0 to the application through SPM. Do not also
+link Google Mobile Ads through CocoaPods in the same app; reconcile any existing
+Google Mobile Ads pod dependencies before enabling this setup. If your app uses
 `use_frameworks!`, use static linkage (`use_frameworks! :linkage => :static`).
+Banner and interstitial support Prebid, GAM, and Yango; Yango rewarded is not
+available in the native SDK. `configHost` supplies the remote source priority.
 
 ### Android Setup
 

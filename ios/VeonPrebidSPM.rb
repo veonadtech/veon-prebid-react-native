@@ -22,16 +22,23 @@ module VeonPrebidSPM
 
   def self.unlink_from_target(target)
     products = target.package_product_dependencies.select do |item|
-      item.package&.repositoryURL == VEON_URL || item.package&.repositoryURL == GOOGLE_URL
+      [VEON_URL, GOOGLE_URL].include?(item.package&.repositoryURL)
     end
     target.frameworks_build_phase.files.to_a.each do |file|
       file.remove_from_project if products.include?(file.product_ref)
     end
     products.each(&:remove_from_project)
     target.build_configurations.each do |configuration|
-      configuration.build_settings['SWIFT_INCLUDE_PATHS'] = '$(inherited) $(BUILT_PRODUCTS_DIR)'
-      configuration.build_settings['FRAMEWORK_SEARCH_PATHS'] = '$(inherited) $(BUILT_PRODUCTS_DIR)'
+      append_build_setting(configuration, 'SWIFT_INCLUDE_PATHS', '$(BUILT_PRODUCTS_DIR)')
+      append_build_setting(configuration, 'FRAMEWORK_SEARCH_PATHS', '$(BUILT_PRODUCTS_DIR)')
     end
+  end
+
+  def self.append_build_setting(configuration, key, value)
+    existing = Array(configuration.build_settings[key])
+    existing.unshift('$(inherited)') unless existing.any? { |entry| entry.include?('$(inherited)') }
+    existing << value unless existing.any? { |entry| entry.include?(value) }
+    configuration.build_settings[key] = existing.join(' ')
   end
 
   def self.link_to_target(project, target)

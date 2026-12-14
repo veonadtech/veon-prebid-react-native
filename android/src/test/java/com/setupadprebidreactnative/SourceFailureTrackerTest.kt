@@ -9,7 +9,7 @@ class SourceFailureTrackerTest {
   @Test fun oneSourceFailureCanBeFollowedBySuccess() {
     val tracker = SourceFailureTracker()
     assertNull(tracker.record(SdkType.PREBID, "no bid"))
-    tracker.reset()
+    tracker.clear()
     assertNull(tracker.record(SdkType.GAM, "no fill"))
   }
 
@@ -31,5 +31,12 @@ class SourceFailureTrackerTest {
     assertNull(tracker.record(SdkType.PREBID, "no bid"))
     assertNull(tracker.record(SdkType.GAM, "no fill"))
     assertEquals("no bid; no fill; yango error", tracker.record(SdkType.YANDEX, "yango error"))
+  }
+
+  @Test fun yangoWithoutGamProducesFinalErrorAfterPrebidFails() {
+    val tracker = SourceFailureTracker()
+    tracker.reset(setOf(SdkType.PREBID, SdkType.YANDEX))
+    assertNull(tracker.record(SdkType.PREBID, "no bid"))
+    assertEquals("no bid; yango error", tracker.record(SdkType.YANDEX, "yango error"))
   }
 }

@@ -136,11 +136,11 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     // Prebid OMID SDK registers a ContentObserver on the calling thread's Looper;
     // if that thread is not main, WebView calls from the observer will crash.
     runOnMainThread {
+      val wasShowing = isBannerShowing
+      destroyBannerLoader()
+      isBannerShowing = wasShowing
       bannerFailures.reset(activeSources())
-      if (bannerLoader == null) {
-        Log.d(TAG, "Banner loader is null, creating new one")
-        createBannerLoader(cfg, aid)
-      }
+      createBannerLoader(cfg, aid)
 
       Log.d(TAG, "Calling bannerLoader.loadAd()")
       bannerLoader?.loadAd()
@@ -221,7 +221,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
       bannerLoader?.setListener(object : MultiBannerViewListener {
         override fun onAdLoaded(view: View, sdk: SdkType) {
-          bannerFailures.reset()
+          bannerFailures.clear()
           Log.d(TAG, "Banner LOADED from ${sdk.name}, isBannerShowing=$isBannerShowing")
           adView = view
           sendEvent("onAdLoaded", sdk)
@@ -260,6 +260,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
         override fun onImpression(impressionData: ImpressionData?, sdk: SdkType) {
           Log.d(TAG, "Banner impression from ${sdk.name}")
+          if (sdk == SdkType.YANDEX) sendEvent("onAdDisplayed", sdk)
         }
 
         override fun onLeftApplication(sdk: SdkType) = Unit
@@ -284,10 +285,9 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     val aid = adUnitId
 
     runOnMainThread {
+      destroyInterstitialLoader()
       interstitialFailures.reset(activeSources())
-      if (interstitialLoader == null) {
-        createInterstitialLoader(cfg, aid)
-      }
+      createInterstitialLoader(cfg, aid)
 
       Log.d(TAG, "Calling interstitialLoader.loadAd()")
       interstitialLoader?.loadAd()
@@ -324,7 +324,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
       interstitialLoader?.setListener(object : MultiInterstitialAdListener {
         override fun onAdLoaded(sdk: SdkType) {
-          interstitialFailures.reset()
+          interstitialFailures.clear()
           Log.d(TAG, "Interstitial LOADED from ${sdk.name}")
           sendEvent("onAdLoaded", sdk)
         }

@@ -235,14 +235,14 @@ class VeonPrebidReactNativeView: UIView {
 
     @objc var adUnitIdValue: NSString? {
         didSet {
-            adParameters.adUnitId = adUnitIdValue as String?
+            adParameters.adUnitId = (adUnitIdValue as String?).flatMap { $0.isEmpty ? nil : $0 }
             updateAdConfiguration()
         }
     }
 
     @objc var yangoAdUnitIdValue: NSString? {
         didSet {
-            adParameters.yangoAdUnitId = yangoAdUnitIdValue as String?
+            adParameters.yangoAdUnitId = (yangoAdUnitIdValue as String?).flatMap { $0.isEmpty ? nil : $0 }
             updateAdConfiguration()
         }
     }

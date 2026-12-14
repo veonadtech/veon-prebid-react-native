@@ -12,6 +12,8 @@
 ### Changed
 * A GAM `adUnitId` can be omitted for banner and interstitial when `yangoAdUnitId` is supplied.
 * Android final load failure now waits for all configured sources, including Yango.
+* Android creates a fresh banner or interstitial loader for each manual load, so failed sources and updated ad unit IDs are retried.
+* Android emits `onAdDisplayed` for Yango banner impressions; iOS treats cleared ad unit props as absent IDs.
 
 ### Limitations
 * Yango rewarded is unavailable in the current Android and iOS native SDK integrations. A Yango rewarded request emits `onAdSourceFailed`; existing Prebid/GAM rewarded loading remains available when `adUnitId` is provided.
