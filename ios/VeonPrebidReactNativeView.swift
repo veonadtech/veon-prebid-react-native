@@ -204,6 +204,7 @@ class VeonPrebidReactNativeView: UIView {
     var interstitialSourceErrors: [String] = []
     private var bannerConstraints: [NSLayoutConstraint] = []
     var interstitialLoader: VeonMultiInterstitialAdLoader?
+    var displayedInterstitialLoader: VeonMultiInterstitialAdLoader?
     var auctionPaused = false
 
     /// Prebid reward ad unit
@@ -331,9 +332,16 @@ class VeonPrebidReactNativeView: UIView {
         retiringBannerLoader?.destroy()
         retiringBannerLoader = nil
         auctionPaused = false
-        interstitialLoader?.delegate = nil
-        interstitialLoader?.destroy()
+        let currentInterstitial = interstitialLoader
+        let displayedInterstitial = displayedInterstitialLoader
+        currentInterstitial?.delegate = nil
+        currentInterstitial?.destroy()
         interstitialLoader = nil
+        if displayedInterstitial !== currentInterstitial {
+            displayedInterstitial?.delegate = nil
+            displayedInterstitial?.destroy()
+        }
+        displayedInterstitialLoader = nil
         rewardedAdUnit?.delegate = nil
         rewardedAdUnit = nil
         rewardedSource = nil
@@ -437,8 +445,10 @@ class VeonPrebidReactNativeView: UIView {
 
         NSLog("VeonPrebid iOS: Loading interstitial")
         interstitialSourceErrors.removeAll()
-        interstitialLoader?.delegate = nil
-        interstitialLoader?.destroy()
+        if interstitialLoader !== displayedInterstitialLoader {
+            interstitialLoader?.delegate = nil
+            interstitialLoader?.destroy()
+        }
         interstitialLoader = VeonMultiInterstitialAdLoader(
             configId: configId, gamAdUnitId: adUnitId, yandexAdUnitId: adParameters.yangoAdUnitId
         )
@@ -449,20 +459,41 @@ class VeonPrebidReactNativeView: UIView {
     @objc func showInterstitial() {
         NSLog("VeonPrebid iOS: Showing interstitial")
 
+        guard displayedInterstitialLoader == nil else {
+            emitFailure("An interstitial is already displayed")
+            return
+        }
         guard let interstitialLoader, interstitialLoader.isReady else {
             emitFailure("No interstitial loaded yet")
             return
         }
         let rootViewController = getRootViewController()
         let controllerToPresent = rootViewController.presentedViewController ?? rootViewController
+        displayedInterstitialLoader = interstitialLoader
         interstitialLoader.show(from: controllerToPresent)
     }
 
     @objc func hideInterstitial() {
         NSLog("VeonPrebid iOS: Hiding interstitial")
-        interstitialLoader?.delegate = nil
-        interstitialLoader?.destroy()
+        let currentInterstitial = interstitialLoader
+        let displayedInterstitial = displayedInterstitialLoader
+        currentInterstitial?.delegate = nil
+        currentInterstitial?.destroy()
         interstitialLoader = nil
+        if displayedInterstitial !== currentInterstitial {
+            displayedInterstitial?.delegate = nil
+            displayedInterstitial?.destroy()
+        }
+        displayedInterstitialLoader = nil
+    }
+
+    func finishDisplayedInterstitial(_ loader: VeonMultiInterstitialAdLoader) {
+        guard displayedInterstitialLoader === loader else { return }
+        displayedInterstitialLoader = nil
+        if interstitialLoader !== loader {
+            loader.delegate = nil
+            loader.destroy()
+        }
     }
 
     @objc func loadRewarded() {

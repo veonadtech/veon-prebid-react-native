@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02E2BC39AE24882875E14E34 /* MintegralYandexMobileAdsAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 98EF31D35F6DBA6C6264E72F /* MintegralYandexMobileAdsAdapters */; };
+		07388D5C7FFE528B394D05FC /* VungleYandexMobileAdsAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = 8C40522AE241EB62087B77FC /* VungleYandexMobileAdsAdapters */; };
 		109D3F47E5CC78604485CCE3 /* VeonPrebidMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 2160AE56C8D144EB4812E21A /* VeonPrebidMobile */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1E983C0E0F539D227E473D4A /* VeonPrebidMobileGAMEventHandlers in Frameworks */ = {isa = PBXBuildFile; productRef = EF90D76F89CAD3B00D8AFC7B /* VeonPrebidMobileGAMEventHandlers */; };
@@ -68,6 +70,8 @@
 				6B408D70CC3240F6014C0E37 /* VeonPrebidMultiAdLoaderYandex in Frameworks */,
 				83147E96DE2F3EC3588FE1AD /* VeonPrebidRemoteConfig in Frameworks */,
 				FC4CBEA0AEFD9192FE24E6B8 /* GoogleMobileAds in Frameworks */,
+				07388D5C7FFE528B394D05FC /* VungleYandexMobileAdsAdapters in Frameworks */,
+				02E2BC39AE24882875E14E34 /* MintegralYandexMobileAdsAdapters in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -214,6 +218,8 @@
 				5C6741870B13BA3760C05187 /* VeonPrebidMultiAdLoaderYandex */,
 				BCDA092BE978A7522807FFE4 /* VeonPrebidRemoteConfig */,
 				FB93EA2CFBF9DDA067BD9F29 /* GoogleMobileAds */,
+				8C40522AE241EB62087B77FC /* VungleYandexMobileAdsAdapters */,
+				98EF31D35F6DBA6C6264E72F /* MintegralYandexMobileAdsAdapters */,
 			);
 			productName = VeonPrebidReactNativeExample;
 			productReference = 13B07F961A680F5B00A75B9A /* VeonPrebidReactNativeExample.app */;
@@ -244,6 +250,7 @@
 			packageReferences = (
 				0B2C22BD1359263782D98278 /* XCRemoteSwiftPackageReference "prebid-ios-sdk" */,
 				9FC8F4C637A0628B84175330 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				6D23B0EC06DFB6F00654AF5B /* XCRemoteSwiftPackageReference "yandex-ads-sdk-mediation-ios" */,
 			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
@@ -711,6 +718,14 @@
 				version = 0.5.3;
 			};
 		};
+		6D23B0EC06DFB6F00654AF5B /* XCRemoteSwiftPackageReference "yandex-ads-sdk-mediation-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios.git";
+			requirement = {
+				kind = exactVersion;
+				version = 8.4.0;
+			};
+		};
 		9FC8F4C637A0628B84175330 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
@@ -741,6 +756,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0B2C22BD1359263782D98278 /* XCRemoteSwiftPackageReference "prebid-ios-sdk" */;
 			productName = VeonPrebidMultiAdLoaderYandex;
+		};
+		8C40522AE241EB62087B77FC /* VungleYandexMobileAdsAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6D23B0EC06DFB6F00654AF5B /* XCRemoteSwiftPackageReference "yandex-ads-sdk-mediation-ios" */;
+			productName = VungleYandexMobileAdsAdapters;
+		};
+		98EF31D35F6DBA6C6264E72F /* MintegralYandexMobileAdsAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6D23B0EC06DFB6F00654AF5B /* XCRemoteSwiftPackageReference "yandex-ads-sdk-mediation-ios" */;
+			productName = MintegralYandexMobileAdsAdapters;
 		};
 		BCDA092BE978A7522807FFE4 /* VeonPrebidRemoteConfig */ = {
 			isa = XCSwiftPackageProductDependency;

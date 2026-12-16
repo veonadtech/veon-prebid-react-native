@@ -110,41 +110,15 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    implementation('com.yandex.android:mobileads-mediation:7.9.0.0') {
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-applovin'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-appnext'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-chartboost'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-google'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-inmobi'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-mytarget'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-pangle'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-tapjoy'
-        exclude group: 'com.yandex.ads.mediation', module: 'mobileads-unityads'
-    }
-    implementation('com.yandex.ads.mediation:mobileads-extras:7.9.0.0') {
-        exclude group: 'com.inmobi.monetization', module: 'inmobi-ads-kotlin'
-        exclude group: 'com.ironsource.adapters', module: 'admobadapter'
+
+    implementation('com.yandex.android:mobileads:8.8.0')
+    implementation('com.yandex.ads.mediation:mobileads-google:23.5.0.1') {
         exclude group: 'com.google.android.gms', module: 'play-services-ads'
-        exclude group: 'com.ironsource.adapters', module: 'facebookadapter'
-        exclude group: 'com.facebook.android', module: 'audience-network-sdk'
-        exclude group: 'com.ironsource.adapters', module: 'fyberadapter'
-        exclude group: 'com.fyber', module: 'marketplace-sdk'
-        exclude group: 'com.ironsource.adapters', module: 'inmobiadapter'
-        exclude group: 'com.ironsource.adapters', module: 'pangleadapter'
-        exclude group: 'com.ironsource.adapters', module: 'unityadsadapter'
-        exclude group: 'com.mbridge.msdk.oversea', module: 'mbbanner'
-        exclude group: 'com.mbridge.msdk.oversea', module: 'mbbid'
-        exclude group: 'com.mbridge.msdk.oversea', module: 'newinterstitial'
-        exclude group: 'com.mbridge.msdk.oversea', module: 'reward'
-        exclude group: 'com.pangle.global', module: 'ads-sdk'
-        exclude group: 'com.unity3d.ads', module: 'unity-ads'
     }
-    implementation('com.yandex.android:mobileads') {
-        version { strictly '7.9.0' }
-    }
-    implementation('io.appmetrica.analytics:analytics') {
-        version { strictly '7.9.0' }
-    }
+    implementation('com.yandex.ads.mediation:mobileads-inmobi:11.4.1.3')
+    implementation('com.yandex.ads.mediation:mobileads-mintegral:17.1.81.3')
+    implementation('com.yandex.ads.mediation:mobileads-pangle:8.3.0.4.1')
+    implementation('com.yandex.ads.mediation:mobileads-vungle:7.7.9.1')
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

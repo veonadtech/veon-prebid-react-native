@@ -69,17 +69,29 @@ available in the native SDK. `configHost` supplies the remote source priority.
 </application>
 ```
 
-2. Add JitPack repository to `android/build.gradle`:
+2. Add JitPack and the Yandex repository to the app's dependency repositories (for example, in `android/settings.gradle`):
 
 ```gradle
-allprojects {
+dependencyResolutionManagement {
     repositories {
+        google()
+        mavenCentral()
         maven { url 'https://jitpack.io' }
+        maven {
+            url 'https://ads.maven.yandex.net/'
+            content {
+                includeGroup('com.yandex.android')
+                includeGroupAndSubgroups('com.yandex.ads')
+            }
+        }
+        // Needed when using the Pangle and Mintegral mediation adapters:
+        maven { url 'https://artifact.bytedance.com/repository/pangle' }
+        maven { url 'https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea' }
     }
 }
 ```
 
-3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Prebid Android SDK 0.5.5.1-legacy with the legacy Google Mobile Ads SDK.
+3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Veon Prebid Android SDK `0.5.5.2-yango`, Yandex Mobile Ads `8.8.0`, and the legacy Google Mobile Ads SDK (`play-services-ads:23.6.0`). Add only the Yandex mediation adapters needed by your app. The example uses InMobi `11.4.1.3`, Mintegral `17.1.81.3`, Pangle `8.3.0.4.1`, and Vungle `7.7.9.1`; see `example/android/app/build.gradle`.
 
 ## Usage
 

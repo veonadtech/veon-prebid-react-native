@@ -87,19 +87,11 @@ dependencies {
   implementation 'com.google.android.gms:play-services-ads:23.6.0'
 
   // Veon Prebid SDK
-  implementation('com.github.veonadtech.prebid-android-sdk:core:0.5.5.1-yango') {
-    exclude group: 'com.yandex.android', module: 'mobileads-mediation'
-  }
-  implementation 'com.yandex.android:mobileads:7.9.0'
-  implementation('com.github.veonadtech.prebid-android-sdk:eventhandlers:0.5.5.1-yango') {
-    exclude group: 'com.yandex.android', module: 'mobileads-mediation'
-  }
-  implementation('com.github.veonadtech.prebid-android-sdk:mobile:0.5.5.1-yango') {
-    exclude group: 'com.yandex.android', module: 'mobileads-mediation'
-  }
-  implementation('com.github.veonadtech.prebid-android-sdk:prebidorg:0.5.5.1-yango') {
-    exclude group: 'com.yandex.android', module: 'mobileads-mediation'
-  }
+  implementation('com.github.veonadtech.prebid-android-sdk:core:0.5.5.2-yango')
+  implementation 'com.yandex.android:mobileads:8.8.0'
+  implementation('com.github.veonadtech.prebid-android-sdk:eventhandlers:0.5.5.2-yango')
+  implementation('com.github.veonadtech.prebid-android-sdk:mobile:0.5.5.2-yango')
+  implementation('com.github.veonadtech.prebid-android-sdk:prebidorg:0.5.5.2-yango')
 
   // Test dependencies
   testImplementation 'junit:junit:4.13.2'
