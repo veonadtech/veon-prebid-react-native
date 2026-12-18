@@ -41,6 +41,9 @@ export interface NativeProps extends ViewProps {
   /** Google Ad Manager ad unit ID */
   adUnitId?: string;
 
+  /** Yango ad unit ID for banner and interstitial auctions */
+  yangoAdUnitId?: string;
+
   /** Ad width (required for banners) */
   width?: Int32;
 

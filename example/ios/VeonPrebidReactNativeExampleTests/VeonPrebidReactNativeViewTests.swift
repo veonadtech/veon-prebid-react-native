@@ -41,6 +41,20 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
         XCTAssertEqual(view.adParameters.adUnitId, "/network/ad-unit")
     }
 
+    func testSetYangoAdUnitIdViaKVC() {
+        view.setValue("R-M-test-unit" as NSString, forKey: "yangoAdUnitIdValue")
+        XCTAssertEqual(view.adParameters.yangoAdUnitId, "R-M-test-unit")
+    }
+
+    func testEmptyAdUnitIdsViaKVCBecomeNil() {
+        view.setValue("/network/ad-unit" as NSString, forKey: "adUnitIdValue")
+        view.setValue("R-M-test-unit" as NSString, forKey: "yangoAdUnitIdValue")
+        view.setValue("" as NSString, forKey: "adUnitIdValue")
+        view.setValue("" as NSString, forKey: "yangoAdUnitIdValue")
+        XCTAssertNil(view.adParameters.adUnitId)
+        XCTAssertNil(view.adParameters.yangoAdUnitId)
+    }
+
     func testSetWidthViaKVC() {
         view.setValue(NSNumber(value: 320), forKey: "widthValue")
         XCTAssertEqual(view.adParameters.bannerWidth, 320)

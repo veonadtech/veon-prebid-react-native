@@ -28,6 +28,8 @@ extension VeonPrebidReactNativeView: VeonMultiBannerAdLoaderDelegate {
 
     func bannerLoader(_ loader: VeonMultiBannerAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard bannerLoader === loader else { return }
+        if sdk == .yandex && adParameters.yangoAdUnitId == nil { return }
+        if sdk == .gam && adParameters.adUnitId == nil { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Banner failed from \(sdk.rawValue): \(message)")
         bannerSourceErrors.append(message)
@@ -100,6 +102,8 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard interstitialLoader === loader else { return }
+        if sdk == .yandex && adParameters.yangoAdUnitId == nil { return }
+        if sdk == .gam && adParameters.adUnitId == nil { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Interstitial failed from \(sdk.rawValue): \(message)")
         interstitialSourceErrors.append(message)
@@ -114,7 +118,7 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, willPresent sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdDisplayed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
@@ -123,16 +127,17 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didDismiss sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdClosed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
             "sdkType": sdk.rawValue.lowercased()
         ])
+        finishDisplayedInterstitial(loader)
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didClick sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdClicked?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
@@ -141,13 +146,14 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didFailToShow sdk: SdkType, error: Error?) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdFailed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
             "error": error?.localizedDescription ?? "Failed to show interstitial",
             "sdkType": sdk.rawValue.lowercased()
         ])
+        finishDisplayedInterstitial(loader)
     }
 }
 
