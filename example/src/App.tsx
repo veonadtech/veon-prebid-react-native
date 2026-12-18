@@ -77,10 +77,7 @@ export default function App() {
     data: AdEventData
   ) => {
     sourceFailureSeenRef.current[format] = true;
-    const source =
-      data.sdkType?.toLowerCase() === 'yandex'
-        ? 'Yandex'
-        : data.sdkType?.toUpperCase() ?? 'UNKNOWN';
+    const source = data.sdkType?.toUpperCase() ?? 'UNKNOWN';
     queueAlert(`${format} ${source} Error`, data.error ?? 'Unknown error');
   };
 
