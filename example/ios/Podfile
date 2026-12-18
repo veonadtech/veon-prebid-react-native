@@ -6,22 +6,26 @@ require Pod::Executable.execute_command('node', ['-p',
     "react-native/scripts/react_native_pods.rb",
     {paths: [process.argv[1]]},
   )', __dir__]).strip
-require_relative '../../ios/VeonPrebidSPM'
-require_relative 'YandexMediationSPM'
 
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-# Required for VeonPrebid compatibility
-use_frameworks! :linkage => :static
-
 target 'VeonPrebidReactNativeExample' do
+  use_frameworks!
+  use_modular_headers!
+
   config = use_native_modules!
 
   use_react_native!(
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  # Optional Yandex mediation networks used by the example app.
+  pod 'VungleYandexMobileAdsAdapters', '7.7.5.0'
+  pod 'MintegralYandexMobileAdsAdapters', '8.0.7.4'
+  pod 'InMobiYandexMobileAdsAdapters', '11.4.0.0'
+  pod 'PangleYandexMobileAdsAdapters', '8.1.0.0'
 
   target 'VeonPrebidReactNativeExampleTests' do
     inherit! :search_paths
@@ -33,8 +37,6 @@ target 'VeonPrebidReactNativeExample' do
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
     )
-    VeonPrebidSPM.link(installer)
-    YandexMediationSPM.link(installer)
 
     # fmt 11.0.2 (pinned by React Native 0.81) fails its C++20 consteval
     # format checks with Xcode 26. Compile this pod as C++17 until RN updates fmt.

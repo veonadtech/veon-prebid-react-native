@@ -31,29 +31,35 @@ yarn add setupad-prebid-react-native
 
 2. Add the SKAdNetwork IDs required by [Google](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/quick-start#update_your_infoplist) and [Yandex](https://ads.yandex.com/helpcenter/en/dev/ios/skadnetwork) to the app's `Info.plist`.
 
-3. In the app's `ios/Podfile`, load the SPM helper from the installed package:
+3. Configure the app target in `ios/Podfile` with dynamic frameworks and modular
+headers, as in the tested example:
 
 ```ruby
-require_relative '../node_modules/setupad-prebid-react-native/ios/VeonPrebidSPM'
+target 'YourApp' do
+  use_frameworks!
+  use_modular_headers!
+end
 ```
 
-Inside the existing `post_install` block, after `react_native_post_install`, add:
+The adapter's podspec installs Veon SDK 0.5.3, Google Mobile Ads 13.6.0, and
+Yandex Mobile Ads 8.4.0 through CocoaPods. Do not add these pods separately to
+your Podfile. Add only the Yandex mediation networks configured for your app
+inside its target. For example, the demo app uses:
 
 ```ruby
-VeonPrebidSPM.link(installer)
+# Example Yandex mediation adapters (add inside your app target):
+pod 'VungleYandexMobileAdsAdapters', '7.7.5.0'
+pod 'MintegralYandexMobileAdsAdapters', '8.0.7.4'
+pod 'InMobiYandexMobileAdsAdapters', '11.4.0.0'
+pod 'PangleYandexMobileAdsAdapters', '8.1.0.0'
 ```
 
-4. Resolve the React Native bridge and native Swift packages:
+4. Install the pods:
 
 ```bash
 cd ios && pod install
 ```
 
-The bridge still uses CocoaPods. `VeonPrebidSPM.link(installer)` links Veon SDK
-0.5.3 and Google Mobile Ads 13.6.0 to the application through SPM. Do not also
-link Google Mobile Ads through CocoaPods in the same app; reconcile any existing
-Google Mobile Ads pod dependencies before enabling this setup. If your app uses
-`use_frameworks!`, use static linkage (`use_frameworks! :linkage => :static`).
 Banner and interstitial support Prebid, GAM, and Yango; Yango rewarded is not
 available in the native SDK. `configHost` supplies the remote source priority.
 

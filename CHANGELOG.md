@@ -4,12 +4,11 @@
 
 ### Added
 * Banner and interstitial auctions can include Yango on Android and iOS through the optional `yangoAdUnitId` prop. Ad events retain the native source name `yandex`.
-* iOS registers the Yango source provider from the Veon SDK 0.5.3 Swift package. Android uses the `0.5.5.2-yango` native SDK branch.
-* iOS Veon and Google Mobile Ads native dependencies are linked through Swift Package Manager.
-* iOS hosts link the Swift packages to the React Native bridge with `VeonPrebidSPM.link(installer)` in the Podfile `post_install` hook.
-* iOS minimum deployment target is 13.0, as required by the Veon 0.5.3 Swift package.
+* iOS registers the Yango source provider from the Veon SDK 0.5.3 CocoaPods modules. Android uses the `0.5.5.2-yango` native SDK branch.
 
 ### Changed
+* iOS installs Veon SDK 0.5.3, Google Mobile Ads 13.6.0, and Yandex Mobile Ads 8.4.0 through CocoaPods instead of Swift Package Manager. The example adds Vungle, Mintegral, InMobi, and Pangle mediation adapters as pods.
+* iOS example uses `use_frameworks!` and `use_modular_headers!` with dynamic framework linkage. Its minimum deployment target is 13.0, as required by the Veon 0.5.3 SDK.
 * A GAM `adUnitId` can be omitted for banner and interstitial when `yangoAdUnitId` is supplied.
 * Android final load failure now waits for all configured sources, including Yango.
 * Android creates a fresh banner or interstitial loader for each manual load, so failed sources and updated ad unit IDs are retried.
