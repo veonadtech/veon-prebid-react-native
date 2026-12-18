@@ -5,17 +5,20 @@ import org.prebid.mobile.api.data.SdkType
 /** Tracks failures of the configured sources in one load cycle. */
 internal class SourceFailureTracker {
   private val failures = mutableMapOf<SdkType, String>()
-  private var expectedSources = setOf(SdkType.PREBID, SdkType.GAM)
+  private var expectedSources = emptySet<SdkType>()
+  private var hasBeenReset = false
 
   fun reset(sources: Set<SdkType>) {
     failures.clear()
     expectedSources = sources
+    hasBeenReset = true
   }
 
   fun clear() = failures.clear()
 
   /** Returns an error only when no source can fill the ad. */
   fun record(sdk: SdkType?, error: String): String? {
+    check(hasBeenReset) { "Call reset() before recording source failures" }
     if (sdk == null) {
       clear()
       return error

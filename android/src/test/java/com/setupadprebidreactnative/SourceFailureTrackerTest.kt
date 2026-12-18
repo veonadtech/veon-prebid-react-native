@@ -8,6 +8,7 @@ import org.prebid.mobile.api.data.SdkType
 class SourceFailureTrackerTest {
   @Test fun oneSourceFailureCanBeFollowedBySuccess() {
     val tracker = SourceFailureTracker()
+    tracker.reset(setOf(SdkType.PREBID, SdkType.GAM))
     assertNull(tracker.record(SdkType.PREBID, "no bid"))
     tracker.clear()
     assertNull(tracker.record(SdkType.GAM, "no fill"))
@@ -15,6 +16,7 @@ class SourceFailureTrackerTest {
 
   @Test fun bothSourceFailuresProduceOneFinalError() {
     val tracker = SourceFailureTracker()
+    tracker.reset(setOf(SdkType.PREBID, SdkType.GAM))
     assertNull(tracker.record(SdkType.PREBID, "no bid"))
     assertEquals("no bid; no fill", tracker.record(SdkType.GAM, "no fill"))
     assertNull(tracker.record(SdkType.PREBID, "next cycle"))
@@ -22,7 +24,13 @@ class SourceFailureTrackerTest {
 
   @Test fun unlabelledFailureIsAlreadyFinal() {
     val tracker = SourceFailureTracker()
+    tracker.reset(setOf(SdkType.PREBID, SdkType.GAM))
     assertEquals("loader error", tracker.record(null, "loader error"))
+  }
+
+  @Test(expected = IllegalStateException::class)
+  fun recordBeforeResetIsRejected() {
+    SourceFailureTracker().record(SdkType.PREBID, "no bid")
   }
 
   @Test fun yangoFailureWaitsForAllConfiguredSources() {
