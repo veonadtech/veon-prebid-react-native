@@ -70,7 +70,7 @@ allprojects {
 }
 ```
 
-3. Set `kotlinVersion` to `2.3.0` in the Android project. The adapter uses Prebid Android SDK `0.5.6-legacy` with the legacy Google Mobile Ads SDK.
+3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Prebid Android SDK `0.5.6.1-legacy` with the legacy Google Mobile Ads SDK.
 
 ## Usage
 
