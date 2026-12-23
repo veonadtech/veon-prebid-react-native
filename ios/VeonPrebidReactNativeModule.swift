@@ -3,6 +3,7 @@ import React
 import PrebidMobile
 import GoogleMobileAds
 import VeonPrebidMultiAdLoaderGAM
+import VeonPrebidMultiAdLoaderYandex
 import VeonPrebidRemoteConfig
 
 @objc(VeonPrebidReactNativeModule)
@@ -69,6 +70,7 @@ class VeonPrebidReactNativeModule: RCTEventEmitter {
             Prebid.shared.pbsDebug = pbsDebug
             Prebid.shared.shareGeoLocation = true
             VeonGAMAdSourceProvider.register()
+            VeonYandexAdSourceProvider.register()
 
             if let bundleIdentifier = Bundle.main.bundleIdentifier {
                 Targeting.shared.sourceapp = bundleIdentifier

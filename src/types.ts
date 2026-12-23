@@ -9,7 +9,8 @@ export type AdType = (typeof AdType)[keyof typeof AdType];
 export interface VeonPrebidViewProps {
   adType: AdType;
   configId: string;
-  adUnitId: string;
+  adUnitId?: string;
+  yangoAdUnitId?: string;
   width?: number;
   height?: number;
   refreshInterval?: number;
@@ -65,7 +66,8 @@ export interface AdController {
 export interface VeonPrebidAdProps {
   adType: AdType;
   configId: string;
-  adUnitId: string;
+  adUnitId?: string;
+  yangoAdUnitId?: string;
   width?: number;
   height?: number;
   refreshInterval?: number;

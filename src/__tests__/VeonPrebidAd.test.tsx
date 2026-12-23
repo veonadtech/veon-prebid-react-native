@@ -45,6 +45,7 @@ describe('VeonPrebidAd', () => {
           adType="banner"
           configId="test-config-123"
           adUnitId="/network/ad-unit"
+          yangoAdUnitId="R-M-test-unit"
           width={320}
           height={50}
           refreshInterval={60}
@@ -55,6 +56,7 @@ describe('VeonPrebidAd', () => {
       expect(nativeView.props.adType).toBe('banner');
       expect(nativeView.props.configId).toBe('test-config-123');
       expect(nativeView.props.adUnitId).toBe('/network/ad-unit');
+      expect(nativeView.props.yangoAdUnitId).toBe('R-M-test-unit');
       expect(nativeView.props.width).toBe(320);
       expect(nativeView.props.height).toBe(50);
       expect(nativeView.props.refreshInterval).toBe(60);

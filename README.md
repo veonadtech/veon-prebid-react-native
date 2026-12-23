@@ -29,24 +29,39 @@ yarn add setupad-prebid-react-native
 <string>ca-app-pub-################~##########</string>
 ```
 
-2. Add SKAdNetworkItems (see [Google's documentation](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/quick-start#update_your_infoplist))
+2. Add the SKAdNetwork IDs required by [Google](https://developers.google.com/ad-manager/mobile-ads-sdk/ios/quick-start#update_your_infoplist) and [Yandex](https://ads.yandex.com/helpcenter/en/dev/ios/skadnetwork) to the app's `Info.plist`.
 
-3. After installing or updating this React Native package, resolve iOS dependencies:
+3. Configure the app target in `ios/Podfile` with dynamic frameworks and modular
+headers, as in the tested example:
+
+```ruby
+target 'YourApp' do
+  use_frameworks!
+  use_modular_headers!
+end
+```
+
+The adapter's podspec installs Veon SDK 0.5.3, Google Mobile Ads 13.6.0, and
+Yandex Mobile Ads 8.4.0 through CocoaPods. Do not add these pods separately to
+your Podfile. Add only the Yandex mediation networks configured for your app
+inside its target. For example, the demo app uses:
+
+```ruby
+# Example Yandex mediation adapters (add inside your app target):
+pod 'VungleYandexMobileAdsAdapters', '7.7.5.0'
+pod 'MintegralYandexMobileAdsAdapters', '8.0.7.4'
+pod 'InMobiYandexMobileAdsAdapters', '11.4.0.0'
+pod 'PangleYandexMobileAdsAdapters', '8.1.0.0'
+```
+
+4. Install the pods:
 
 ```bash
 cd ios && pod install
 ```
 
-The adapter's podspec installs `VeonPrebidMobile`,
-`VeonPrebidMobileGAMEventHandlers`, `VeonPrebidMultiAdLoader`,
-`VeonPrebidMultiAdLoaderGAM`, and `VeonPrebidRemoteConfig` 0.5.3, plus
-`Google-Mobile-Ads-SDK` 13.6.0. On iOS, banner and interstitial ads use
-the Multi Ad Loader to request Prebid and GAM independently; rewarded ads use
-the existing Prebid/GAM integration. `configHost` supplies the iOS remote
-configuration URL for the loader's source priority. The SDK fetches it in the
-background; until it arrives, the loader uses its default priority.
-Do not add these pods separately to your Podfile. If your app uses
-`use_frameworks!`, use static linkage (`use_frameworks! :linkage => :static`).
+Banner and interstitial support Prebid, GAM, and Yango; Yango rewarded is not
+available in the native SDK. `configHost` supplies the remote source priority.
 
 ### Android Setup
 
@@ -60,17 +75,29 @@ Do not add these pods separately to your Podfile. If your app uses
 </application>
 ```
 
-2. Add JitPack repository to `android/build.gradle`:
+2. Add JitPack and the Yandex repository to the app's dependency repositories (for example, in `android/settings.gradle`):
 
 ```gradle
-allprojects {
+dependencyResolutionManagement {
     repositories {
+        google()
+        mavenCentral()
         maven { url 'https://jitpack.io' }
+        maven {
+            url 'https://ads.maven.yandex.net/'
+            content {
+                includeGroup('com.yandex.android')
+                includeGroupAndSubgroups('com.yandex.ads')
+            }
+        }
+        // Needed when using the Pangle and Mintegral mediation adapters:
+        maven { url 'https://artifact.bytedance.com/repository/pangle' }
+        maven { url 'https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea' }
     }
 }
 ```
 
-3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Prebid Android SDK 0.5.5.1-legacy with the legacy Google Mobile Ads SDK.
+3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Veon Prebid Android SDK `0.5.6.1-yango`, Yandex Mobile Ads `8.8.0`, and the legacy Google Mobile Ads SDK (`play-services-ads:23.6.0`). Add only the Yandex mediation adapters needed by your app. The example uses InMobi `11.4.1.3`, Mintegral `17.1.81.3`, Pangle `8.3.0.4.1`, and Vungle `7.7.9.1`; see `example/android/app/build.gradle`.
 
 ## Usage
 

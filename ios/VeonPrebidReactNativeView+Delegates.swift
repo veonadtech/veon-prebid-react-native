@@ -14,6 +14,9 @@ extension VeonPrebidReactNativeView: VeonMultiBannerAdLoaderDelegate {
         loadedBannerView?.removeFromSuperview()
         retiringBannerLoader?.delegate = nil
         retiringBannerLoader?.destroy()
+        if let retiringBannerLoader {
+            bannerSourceIdsByLoader.removeValue(forKey: ObjectIdentifier(retiringBannerLoader))
+        }
         retiringBannerLoader = nil
         loadedBannerView = view
         if auctionPaused { (view as? PrebidMobile.BannerView)?.stopRefresh() }
@@ -28,6 +31,7 @@ extension VeonPrebidReactNativeView: VeonMultiBannerAdLoaderDelegate {
 
     func bannerLoader(_ loader: VeonMultiBannerAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard bannerLoader === loader else { return }
+        guard bannerSourceIdsByLoader[ObjectIdentifier(loader)]?.includes(sdk) == true else { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Banner failed from \(sdk.rawValue): \(message)")
         bannerSourceErrors.append(message)
@@ -39,6 +43,7 @@ extension VeonPrebidReactNativeView: VeonMultiBannerAdLoaderDelegate {
         if let retiringBannerLoader {
             loader.delegate = nil
             loader.destroy()
+            bannerSourceIdsByLoader.removeValue(forKey: ObjectIdentifier(loader))
             bannerLoader = retiringBannerLoader
             self.retiringBannerLoader = nil
         } else {
@@ -100,6 +105,7 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didFailToLoad sdk: SdkType, error: Error?) {
         guard interstitialLoader === loader else { return }
+        guard interstitialSourceIdsByLoader[ObjectIdentifier(loader)]?.includes(sdk) == true else { return }
         let message = error?.localizedDescription ?? "Unknown error"
         NSLog("VeonPrebid iOS: Interstitial failed from \(sdk.rawValue): \(message)")
         interstitialSourceErrors.append(message)
@@ -114,7 +120,7 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, willPresent sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdDisplayed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
@@ -123,16 +129,17 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didDismiss sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdClosed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
             "sdkType": sdk.rawValue.lowercased()
         ])
+        finishDisplayedInterstitial(loader)
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didClick sdk: SdkType) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdClicked?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
@@ -141,13 +148,14 @@ extension VeonPrebidReactNativeView: VeonMultiInterstitialAdLoaderDelegate {
     }
 
     func interstitialLoader(_ loader: VeonMultiInterstitialAdLoader, didFailToShow sdk: SdkType, error: Error?) {
-        guard interstitialLoader === loader else { return }
+        guard displayedInterstitialLoader === loader else { return }
         onAdFailed?([
             "configId": adParameters.configId ?? "",
             "adUnitId": adParameters.adUnitId ?? "",
             "error": error?.localizedDescription ?? "Failed to show interstitial",
             "sdkType": sdk.rawValue.lowercased()
         ])
+        finishDisplayedInterstitial(loader)
     }
 }
 

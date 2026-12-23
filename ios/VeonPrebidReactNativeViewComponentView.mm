@@ -62,6 +62,10 @@ using namespace facebook::react;
         [_view setValue:[NSString stringWithUTF8String:newViewProps.adUnitId.c_str()] forKey:@"adUnitIdValue"];
     }
 
+    if (oldViewProps.yangoAdUnitId != newViewProps.yangoAdUnitId) {
+        [_view setValue:[NSString stringWithUTF8String:newViewProps.yangoAdUnitId.c_str()] forKey:@"yangoAdUnitIdValue"];
+    }
+
     if (oldViewProps.width != newViewProps.width) {
         [_view setValue:@(newViewProps.width) forKey:@"widthValue"];
     }

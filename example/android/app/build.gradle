@@ -111,6 +111,15 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
+    implementation('com.yandex.android:mobileads:8.8.0')
+    implementation('com.yandex.ads.mediation:mobileads-google:23.5.0.1') {
+        exclude group: 'com.google.android.gms', module: 'play-services-ads'
+    }
+    implementation('com.yandex.ads.mediation:mobileads-inmobi:11.4.1.3')
+    implementation('com.yandex.ads.mediation:mobileads-mintegral:17.1.81.3')
+    implementation('com.yandex.ads.mediation:mobileads-pangle:8.3.0.4.1')
+    implementation('com.yandex.ads.mediation:mobileads-vungle:7.7.9.1')
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
