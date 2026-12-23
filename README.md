@@ -97,7 +97,7 @@ dependencyResolutionManagement {
 }
 ```
 
-3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Veon Prebid Android SDK `0.5.5.2-yango`, Yandex Mobile Ads `8.8.0`, and the legacy Google Mobile Ads SDK (`play-services-ads:23.6.0`). Add only the Yandex mediation adapters needed by your app. The example uses InMobi `11.4.1.3`, Mintegral `17.1.81.3`, Pangle `8.3.0.4.1`, and Vungle `7.7.9.1`; see `example/android/app/build.gradle`.
+3. Set `kotlinVersion` to `2.1.20` in the Android project. The adapter uses Veon Prebid Android SDK `0.5.6.1-yango`, Yandex Mobile Ads `8.8.0`, and the legacy Google Mobile Ads SDK (`play-services-ads:23.6.0`). Add only the Yandex mediation adapters needed by your app. The example uses InMobi `11.4.1.3`, Mintegral `17.1.81.3`, Pangle `8.3.0.4.1`, and Vungle `7.7.9.1`; see `example/android/app/build.gradle`.
 
 ## Usage
 

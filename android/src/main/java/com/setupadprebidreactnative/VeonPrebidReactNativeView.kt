@@ -279,7 +279,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         override fun onImpression(impressionData: ImpressionData?, sdk: SdkType) {
           if (bannerLoader !== loader) return
           Log.d(TAG, "Banner impression from ${sdk.name}")
-          if (sdk == SdkType.YANDEX) sendEvent("onAdDisplayed", sdk)
+          if (sdk == SdkType.YANDEX || sdk == SdkType.GAM) sendEvent("onAdDisplayed", sdk)
         }
 
         override fun onLeftApplication(sdk: SdkType) = Unit
@@ -339,7 +339,15 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         }
         readyInterstitialLoader = null
         displayedInterstitialLoader = loader
-        loader.showAd()
+        try {
+          loader.showAd()
+        } catch (e: Exception) {
+          Log.e(TAG, "Error showing interstitial", e)
+          if (displayedInterstitialLoader === loader) {
+            sendEvent("onAdFailed", "Error showing interstitial: ${e.message}")
+            finishDisplayedInterstitialLoader(loader)
+          }
+        }
       } ?: run {
         Log.w(TAG, "No interstitial to show")
         sendEvent("onAdFailed", "No interstitial loaded yet")

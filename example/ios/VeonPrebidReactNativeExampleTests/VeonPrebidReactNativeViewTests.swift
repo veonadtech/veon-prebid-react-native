@@ -470,6 +470,83 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
         XCTAssertEqual(failedSources, ["yandex"])
     }
 
+    // MARK: - Interstitial presentation state
+
+    private func makeInterstitialLoader() -> VeonMultiInterstitialAdLoader {
+        VeonMultiInterstitialAdLoader(
+            configId: "interstitial-config", gamAdUnitId: "/network/interstitial",
+            yandexAdUnitId: nil
+        )
+    }
+
+    func testShowBeforeInterstitialIsReadyKeepsLoadingLoader() {
+        let loader = makeInterstitialLoader()
+        view.interstitialLoader = loader
+        var failure: String?
+        view.onAdFailed = { failure = $0?["error"] as? String }
+
+        view.showInterstitial()
+
+        XCTAssertEqual(failure, "No interstitial loaded yet")
+        XCTAssertTrue(view.interstitialLoader === loader)
+        XCTAssertNil(view.displayedInterstitialLoader)
+    }
+
+    func testShowWhileInterstitialIsDisplayedDoesNotReplaceIt() {
+        let displayed = makeInterstitialLoader()
+        let next = makeInterstitialLoader()
+        view.displayedInterstitialLoader = displayed
+        view.interstitialLoader = next
+        var failure: String?
+        view.onAdFailed = { failure = $0?["error"] as? String }
+
+        view.showInterstitial()
+
+        XCTAssertEqual(failure, "An interstitial is already displayed")
+        XCTAssertTrue(view.displayedInterstitialLoader === displayed)
+        XCTAssertTrue(view.interstitialLoader === next)
+    }
+
+    func testDismissOldInterstitialKeepsNextLoaderAndAllowsShowAttempt() {
+        let displayed = makeInterstitialLoader()
+        let next = makeInterstitialLoader()
+        view.displayedInterstitialLoader = displayed
+        view.interstitialLoader = next
+        var closed = 0
+        var shown = 0
+        var failure: String?
+        view.onAdClosed = { _ in closed += 1 }
+        view.onAdDisplayed = { _ in shown += 1 }
+        view.onAdFailed = { failure = $0?["error"] as? String }
+
+        view.interstitialLoader(displayed, willPresent: .gam)
+        view.interstitialLoader(displayed, didDismiss: .gam)
+        view.interstitialLoader(displayed, didDismiss: .gam)
+        view.showInterstitial()
+
+        XCTAssertEqual(shown, 1)
+        XCTAssertEqual(closed, 1)
+        XCTAssertNil(view.displayedInterstitialLoader)
+        XCTAssertTrue(view.interstitialLoader === next)
+        XCTAssertEqual(failure, "No interstitial loaded yet")
+    }
+
+    func testFailedToShowReleasesDisplayedLoader() {
+        let displayed = makeInterstitialLoader()
+        let next = makeInterstitialLoader()
+        view.interstitialLoader = next
+        view.displayedInterstitialLoader = displayed
+        var failure: [AnyHashable: Any]?
+        view.onAdFailed = { failure = $0 }
+
+        view.interstitialLoader(displayed, didFailToShow: .gam, error: nil)
+
+        XCTAssertEqual(failure?["sdkType"] as? String, "gam")
+        XCTAssertEqual(failure?["error"] as? String, "Failed to show interstitial")
+        XCTAssertNil(view.displayedInterstitialLoader)
+        XCTAssertTrue(view.interstitialLoader === next)
+    }
+
     // MARK: - DestroyAuction cleanup
 
     func testDestroyAuctionCleansUp() {

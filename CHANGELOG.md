@@ -4,7 +4,7 @@
 
 ### Added
 * Banner and interstitial auctions can include Yango on Android and iOS through the optional `yangoAdUnitId` prop. Ad events retain the native source name `yandex`.
-* iOS registers the Yango source provider from the Veon SDK 0.5.3 CocoaPods modules. Android uses the `0.5.5.2-yango` native SDK branch.
+* iOS registers the Yango source provider from the Veon SDK 0.5.3 CocoaPods modules. Android uses the `0.5.6.1-yango` native SDK branch.
 
 ### Changed
 * iOS installs Veon SDK 0.5.3, Google Mobile Ads 13.6.0, and Yandex Mobile Ads 8.4.0 through CocoaPods instead of Swift Package Manager. The example adds Vungle, Mintegral, InMobi, and Pangle mediation adapters as pods.
@@ -12,9 +12,9 @@
 * A GAM `adUnitId` can be omitted for banner and interstitial when `yangoAdUnitId` is supplied.
 * Android final load failure now waits for all configured sources, including Yango.
 * Android creates a fresh banner or interstitial loader for each manual load, so failed sources and updated ad unit IDs are retried.
-* Android emits `onAdDisplayed` for Yango banner impressions; iOS treats cleared ad unit props as absent IDs.
+* Android emits `onAdDisplayed` for GAM and Yango banner impressions; iOS treats cleared ad unit props as absent IDs.
 * Android and iOS preserve presentation callbacks from an interstitial that is already on screen when the next ad starts loading.
-* Android uses Yandex Mobile Ads 8.8.0 with Veon Prebid SDK `0.5.5.2-yango`. The example updates the InMobi, Mintegral, Pangle, and Vungle mediation adapters to the versions in the VEON Android installation guide.
+* Android uses Yandex Mobile Ads 8.8.0 with Veon Prebid SDK `0.5.6.1-yango`. The example updates the InMobi, Mintegral, Pangle, and Vungle mediation adapters to the versions in the VEON Android installation guide.
 
 ### Limitations
 * Yango rewarded is unavailable in the current Android and iOS native SDK integrations. A Yango rewarded request emits `onAdSourceFailed`; existing Prebid/GAM rewarded loading remains available when `adUnitId` is provided.
