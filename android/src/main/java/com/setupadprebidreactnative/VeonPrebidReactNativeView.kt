@@ -37,6 +37,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   @Volatile private var bannerLoader: MultiBannerLoader? = null
   @Volatile private var interstitialLoader: MultiInterstitialAdLoader? = null
   @Volatile private var displayedInterstitialLoader: MultiInterstitialAdLoader? = null
+  private var readyInterstitialLoader: MultiInterstitialAdLoader? = null
   private var rewardedAdUnit: RewardedAdUnit? = null
   @Volatile private var rewardedSource: SdkType? = null
   private val rewardedRewardSent = AtomicBoolean(false)
@@ -132,6 +133,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "loadBanner called - configId=$configId, adUnitId=$adUnitId")
     val cfg = requireAuctionParams("load banner") ?: return
     val aid = adUnitId
+    val yandexId = yangoAdUnitId
 
     // Ensure banner creation and loading happens on the main thread.
     // Prebid OMID SDK registers a ContentObserver on the calling thread's Looper;
@@ -140,8 +142,13 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
       val wasShowing = isBannerShowing
       destroyBannerLoader()
       isBannerShowing = wasShowing
-      bannerFailures.reset(activeSources())
-      createBannerLoader(cfg, aid)
+      val sources = activeSources(aid, yandexId)
+      bannerFailures.reset(sources)
+      if (sources.isEmpty()) {
+        sendEvent("onAdFailed", "No configured ad sources are enabled by remote priority")
+        return@runOnMainThread
+      }
+      createBannerLoader(cfg, aid, yandexId, sources)
 
       Log.d(TAG, "Calling bannerLoader.loadAd()")
       bannerLoader?.loadAd()
@@ -205,7 +212,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     }
   }
 
-  private fun createBannerLoader(configId: String, adUnitId: String?) {
+  private fun createBannerLoader(configId: String, adUnitId: String?, yandexAdUnitId: String?, sources: Set<SdkType>) {
     Log.d(TAG, "Creating banner loader - size: ${width}x${height}, configId: $configId, adUnitId: $adUnitId, refresh: $refreshInterval")
 
     try {
@@ -214,7 +221,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         adSize = AdSize(width, height),
         configId = configId,
         gamAdUnitId = adUnitId,
-        yandexAdUnitId = yangoAdUnitId,
+        yandexAdUnitId = yandexAdUnitId,
         autoRefreshDelay = refreshInterval
       )
       bannerLoader = loader
@@ -246,7 +253,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Banner FAILED: $errorMsg (SDK: $sdkName)")
           runOnMainThread {
-            if (bannerLoader === loader) reportSourceFailure(bannerFailures, sdk, errorMsg)
+            if (bannerLoader === loader) reportSourceFailure(bannerFailures, sources, sdk, errorMsg)
           }
         }
 
@@ -296,6 +303,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     Log.d(TAG, "loadInterstitial called")
     val cfg = requireAuctionParams("load interstitial") ?: return
     val aid = adUnitId
+    val yandexId = yangoAdUnitId
 
     runOnMainThread {
       if (interstitialLoader != null && interstitialLoader === displayedInterstitialLoader) {
@@ -303,8 +311,14 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
       } else {
         destroyInterstitialLoader()
       }
-      interstitialFailures.reset(activeSources())
-      createInterstitialLoader(cfg, aid)
+      readyInterstitialLoader = null
+      val sources = activeSources(aid, yandexId)
+      interstitialFailures.reset(sources)
+      if (sources.isEmpty()) {
+        sendEvent("onAdFailed", "No configured ad sources are enabled by remote priority")
+        return@runOnMainThread
+      }
+      createInterstitialLoader(cfg, aid, yandexId, sources)
 
       Log.d(TAG, "Calling interstitialLoader.loadAd()")
       interstitialLoader?.loadAd()
@@ -319,6 +333,11 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         return@runOnMainThread
       }
       interstitialLoader?.let { loader ->
+        if (readyInterstitialLoader !== loader) {
+          sendEvent("onAdFailed", "No interstitial loaded yet")
+          return@runOnMainThread
+        }
+        readyInterstitialLoader = null
         displayedInterstitialLoader = loader
         loader.showAd()
       } ?: run {
@@ -336,7 +355,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     }
   }
 
-  private fun createInterstitialLoader(configId: String, adUnitId: String?) {
+  private fun createInterstitialLoader(configId: String, adUnitId: String?, yandexAdUnitId: String?, sources: Set<SdkType>) {
     Log.d(TAG, "Creating interstitial loader")
 
     try {
@@ -344,7 +363,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         context = reactContext.currentActivity ?: reactContext,
         configId = configId,
         gamAdUnitId = adUnitId,
-        yandexAdUnitId = yangoAdUnitId
+        yandexAdUnitId = yandexAdUnitId
       )
       interstitialLoader = loader
 
@@ -354,6 +373,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
         override fun onAdLoaded(sdk: SdkType) {
           runOnMainThread {
             if (interstitialLoader !== loader) return@runOnMainThread
+            readyInterstitialLoader = loader
             interstitialFailures.clear()
             Log.d(TAG, "Interstitial LOADED from ${sdk.name}")
             sendEvent("onAdLoaded", sdk)
@@ -374,7 +394,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
           val sdkName = sdk?.name ?: "unknown"
           Log.e(TAG, "Interstitial FAILED: $errorMsg (SDK: $sdkName)")
           runOnMainThread {
-            if (interstitialLoader === loader) reportSourceFailure(interstitialFailures, sdk, errorMsg)
+            if (interstitialLoader === loader) reportSourceFailure(interstitialFailures, sources, sdk, errorMsg)
           }
         }
 
@@ -575,10 +595,10 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
     return cfg
   }
 
-  private fun activeSources(): Set<SdkType> = buildSet {
+  private fun activeSources(gamAdUnitId: String?, yandexAdUnitId: String?): Set<SdkType> = buildSet {
     add(SdkType.PREBID)
-    if (!adUnitId.isNullOrBlank()) add(SdkType.GAM)
-    if (!yangoAdUnitId.isNullOrBlank()) add(SdkType.YANDEX)
+    if (!gamAdUnitId.isNullOrBlank()) add(SdkType.GAM)
+    if (!yandexAdUnitId.isNullOrBlank()) add(SdkType.YANDEX)
   }.intersect(SdkConfigHolder.priorityOrderSDK.toSet())
 
   // The handler reports which ad actually won before the RewardedAdUnit callback.
@@ -588,9 +608,8 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
   // Configured sources load independently. A failure is final when every source
   // in the current load cycle has failed.
-  private fun reportSourceFailure(failures: SourceFailureTracker, sdk: SdkType?, error: String) {
-    if (sdk == SdkType.YANDEX && yangoAdUnitId.isNullOrBlank()) return
-    if (sdk == SdkType.GAM && adUnitId.isNullOrBlank()) return
+  private fun reportSourceFailure(failures: SourceFailureTracker, sources: Set<SdkType>, sdk: SdkType?, error: String) {
+    if (sdk != null && sdk !in sources) return
     sendEvent("onAdSourceFailed", error, sdk)
     failures.record(sdk, error)?.let { sendEvent("onAdFailed", it) }
   }
@@ -736,6 +755,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
   private fun destroyInterstitialLoader() {
     val loader = interstitialLoader
     interstitialLoader = null
+    if (readyInterstitialLoader === loader) readyInterstitialLoader = null
     try {
       loader?.destroy()
       Log.d(TAG, "Interstitial loader destroyed")
@@ -748,6 +768,7 @@ class VeonPrebidReactNativeView(private val reactContext: ReactContext) : FrameL
 
   private fun finishDisplayedInterstitialLoader(loader: MultiInterstitialAdLoader) {
     displayedInterstitialLoader = null
+    if (readyInterstitialLoader === loader) readyInterstitialLoader = null
     if (interstitialLoader === loader) {
       destroyInterstitialLoader()
     } else {

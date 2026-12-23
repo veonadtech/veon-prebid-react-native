@@ -281,6 +281,9 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
             gamAdUnitId: "/network/banner", yandexAdUnitId: nil
         )
         view.bannerLoader = loader
+        view.bannerSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: "/network/banner", yandex: nil
+        )
         view.bannerLoader(loader, didFailToLoad: .prebid, error: nil)
         let banner = UIView()
         view.bannerLoader(loader, didLoad: banner, from: .gam)
@@ -337,12 +340,16 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
         view.showBanner()
         view.retiringBannerLoader = oldLoader
         view.bannerLoader = newLoader
+        view.bannerSourceIdsByLoader[ObjectIdentifier(oldLoader)] = AuctionSourceIds(gam: "old", yandex: nil)
+        view.bannerSourceIdsByLoader[ObjectIdentifier(newLoader)] = AuctionSourceIds(gam: "new", yandex: nil)
 
         view.bannerLoaderDidFailAll(newLoader)
 
         XCTAssertNotNil(oldBanner.superview)
         XCTAssertTrue(view.bannerLoader === oldLoader)
         XCTAssertNil(view.retiringBannerLoader)
+        XCTAssertNotNil(view.bannerSourceIdsByLoader[ObjectIdentifier(oldLoader)])
+        XCTAssertNil(view.bannerSourceIdsByLoader[ObjectIdentifier(newLoader)])
     }
 
     func testBannerReportsFailureOnlyWhenAllSourcesFail() {
@@ -389,6 +396,9 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
             yandexAdUnitId: nil
         )
         view.interstitialLoader = loader
+        view.interstitialSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: "/network/interstitial", yandex: nil
+        )
         view.interstitialLoader(loader, didFailToLoad: .gam, error: nil)
         view.interstitialLoader(loader, didLoadFrom: .prebid)
 
@@ -406,10 +416,58 @@ class VeonPrebidReactNativeViewTests: XCTestCase {
             yandexAdUnitId: nil
         )
         view.interstitialLoader = loader
+        view.interstitialSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: "/network/interstitial", yandex: nil
+        )
         view.interstitialLoader(loader, didFailToLoad: .gam, error: nil)
         XCTAssertEqual(failures, 0)
         view.interstitialLoaderDidFailAll(loader)
         XCTAssertEqual(failures, 1)
+    }
+
+    func testBannerSourceFailureUsesIdsFromLoadCycle() {
+        var failedSources: [String] = []
+        view.onAdSourceFailed = { event in
+            if let sdk = event?["sdkType"] as? String { failedSources.append(sdk) }
+        }
+        let loader = VeonMultiBannerAdLoader(
+            rootViewController: nil, adSize: CGSize(width: 320, height: 50),
+            refreshInterval: 30, configId: "banner-config",
+            gamAdUnitId: "/network/banner", yandexAdUnitId: nil
+        )
+        view.bannerLoader = loader
+        view.bannerSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: "/network/banner", yandex: nil
+        )
+        view.adParameters.adUnitId = nil
+        view.adParameters.yangoAdUnitId = "R-M-new-unit"
+
+        view.bannerLoader(loader, didFailToLoad: .gam, error: nil)
+        view.bannerLoader(loader, didFailToLoad: .yandex, error: nil)
+
+        XCTAssertEqual(failedSources, ["gam"])
+    }
+
+    func testInterstitialSourceFailureUsesIdsFromLoadCycle() {
+        var failedSources: [String] = []
+        view.onAdSourceFailed = { event in
+            if let sdk = event?["sdkType"] as? String { failedSources.append(sdk) }
+        }
+        let loader = VeonMultiInterstitialAdLoader(
+            configId: "interstitial-config", gamAdUnitId: nil,
+            yandexAdUnitId: "R-M-original-unit"
+        )
+        view.interstitialLoader = loader
+        view.interstitialSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: nil, yandex: "R-M-original-unit"
+        )
+        view.adParameters.adUnitId = "/network/new-unit"
+        view.adParameters.yangoAdUnitId = nil
+
+        view.interstitialLoader(loader, didFailToLoad: .yandex, error: nil)
+        view.interstitialLoader(loader, didFailToLoad: .gam, error: nil)
+
+        XCTAssertEqual(failedSources, ["yandex"])
     }
 
     // MARK: - DestroyAuction cleanup

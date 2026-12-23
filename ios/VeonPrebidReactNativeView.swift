@@ -3,6 +3,7 @@ import GoogleMobileAds
 import PrebidMobile
 import VeonPrebidMobileGAMEventHandlers
 import VeonPrebidMultiAdLoader
+import VeonPrebidRemoteConfig
 
 // MARK: - AdParameters
 
@@ -27,6 +28,17 @@ struct AdParameters {
         self.bannerWidth = bannerWidth
         self.bannerHeight = bannerHeight
         self.refreshInterval = refreshInterval
+    }
+}
+
+struct AuctionSourceIds {
+    let gam: String?
+    let yandex: String?
+
+    func includes(_ sdk: SdkType) -> Bool {
+        if sdk == .gam { return gam != nil }
+        if sdk == .yandex { return yandex != nil }
+        return true
     }
 }
 
@@ -202,6 +214,8 @@ class VeonPrebidReactNativeView: UIView {
     var loadedBannerView: UIView?
     var bannerSourceErrors: [String] = []
     var interstitialSourceErrors: [String] = []
+    var bannerSourceIdsByLoader: [ObjectIdentifier: AuctionSourceIds] = [:]
+    var interstitialSourceIdsByLoader: [ObjectIdentifier: AuctionSourceIds] = [:]
     private var bannerConstraints: [NSLayoutConstraint] = []
     var interstitialLoader: VeonMultiInterstitialAdLoader?
     var displayedInterstitialLoader: VeonMultiInterstitialAdLoader?
@@ -349,6 +363,8 @@ class VeonPrebidReactNativeView: UIView {
         rewardedGamFailed = false
         bannerSourceErrors.removeAll()
         interstitialSourceErrors.removeAll()
+        bannerSourceIdsByLoader.removeAll()
+        interstitialSourceIdsByLoader.removeAll()
     }
 
     // MARK: - Configuration
@@ -373,6 +389,7 @@ class VeonPrebidReactNativeView: UIView {
             return
         }
         let adUnitId = adParameters.adUnitId
+        let yandexAdUnitId = adParameters.yangoAdUnitId
 
         NSLog("VeonPrebid iOS: Loading banner")
         bannerSourceErrors.removeAll()
@@ -390,17 +407,28 @@ class VeonPrebidReactNativeView: UIView {
             bannerLoader?.delegate = nil
             bannerLoader?.destroy()
         }
+        if let retiringBannerLoader {
+            bannerSourceIdsByLoader = bannerSourceIdsByLoader.filter {
+                $0.key == ObjectIdentifier(retiringBannerLoader)
+            }
+        } else {
+            bannerSourceIdsByLoader.removeAll()
+        }
         let size = CGSize(width: adParameters.bannerWidth, height: adParameters.bannerHeight)
-        bannerLoader = VeonMultiBannerAdLoader(
+        let loader = VeonMultiBannerAdLoader(
             rootViewController: getRootViewController(),
             adSize: size,
             refreshInterval: auctionPaused ? nil : adParameters.refreshInterval,
             configId: configId,
             gamAdUnitId: adUnitId,
-            yandexAdUnitId: adParameters.yangoAdUnitId
+            yandexAdUnitId: yandexAdUnitId
         )
-        bannerLoader?.delegate = self
-        bannerLoader?.loadAd()
+        bannerLoader = loader
+        bannerSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: adUnitId, yandex: yandexAdUnitId
+        )
+        loader.delegate = self
+        loader.loadAd()
     }
 
     @objc func showBanner() {
@@ -433,6 +461,7 @@ class VeonPrebidReactNativeView: UIView {
         retiringBannerLoader?.delegate = nil
         retiringBannerLoader?.destroy()
         retiringBannerLoader = nil
+        bannerSourceIdsByLoader.removeAll()
     }
 
     @objc func loadInterstitial() {
@@ -442,6 +471,7 @@ class VeonPrebidReactNativeView: UIView {
             return
         }
         let adUnitId = adParameters.adUnitId
+        let yandexAdUnitId = adParameters.yangoAdUnitId
 
         NSLog("VeonPrebid iOS: Loading interstitial")
         interstitialSourceErrors.removeAll()
@@ -449,11 +479,16 @@ class VeonPrebidReactNativeView: UIView {
             interstitialLoader?.delegate = nil
             interstitialLoader?.destroy()
         }
-        interstitialLoader = VeonMultiInterstitialAdLoader(
-            configId: configId, gamAdUnitId: adUnitId, yandexAdUnitId: adParameters.yangoAdUnitId
+        let loader = VeonMultiInterstitialAdLoader(
+            configId: configId, gamAdUnitId: adUnitId, yandexAdUnitId: yandexAdUnitId
         )
-        interstitialLoader?.delegate = self
-        interstitialLoader?.loadAd()
+        interstitialLoader = loader
+        interstitialSourceIdsByLoader.removeAll()
+        interstitialSourceIdsByLoader[ObjectIdentifier(loader)] = AuctionSourceIds(
+            gam: adUnitId, yandex: yandexAdUnitId
+        )
+        loader.delegate = self
+        loader.loadAd()
     }
 
     @objc func showInterstitial() {
@@ -485,6 +520,7 @@ class VeonPrebidReactNativeView: UIView {
             displayedInterstitial?.destroy()
         }
         displayedInterstitialLoader = nil
+        interstitialSourceIdsByLoader.removeAll()
     }
 
     func finishDisplayedInterstitial(_ loader: VeonMultiInterstitialAdLoader) {
