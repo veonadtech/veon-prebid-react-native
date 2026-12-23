@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 0.7.2
+
+### Fixed
+* Android updates Veon Prebid SDK to `0.5.6-legacy` and Kotlin to `2.3.0`, then creates a fresh banner and interstitial loader for each manual load, so updated GAM ad unit IDs and failed sources are retried. Callbacks from superseded loaders are ignored.
+* Android reports GAM banner impressions through `onAdDisplayed`, keeps early `showInterstitial()` calls from consuming a loading ad, and releases a displayed GAM interstitial after close or presentation failure.
+* iOS preserves presentation callbacks from an interstitial already on screen while the next ad loads, and releases the displayed loader after dismissal or presentation failure.
+
 ## 0.7.1
 
 ### Changed
