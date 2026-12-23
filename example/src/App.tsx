@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   ScrollView,
   Button,
-  Alert,
+  Modal,
   SafeAreaView,
   StatusBar,
 } from 'react-native';
@@ -17,6 +17,7 @@ import {
   type AdEventData,
   type RewardData,
 } from 'setupad-prebid-react-native';
+import { useQueuedAlerts } from './useQueuedAlerts';
 
 /**
  * Example App demonstrating Veon Prebid SDK usage
@@ -40,37 +41,7 @@ export default function App() {
     interstitial: false,
     rewarded: false,
   });
-  const alertQueueRef = useRef<Array<{ title: string; message: string }>>([]);
-  const alertVisibleRef = useRef(false);
-
-  // Native callbacks can arrive together. Show every message in its own dialog.
-  const showNextAlert = useCallback(function showNextAlert() {
-    if (alertVisibleRef.current) return;
-    const next = alertQueueRef.current.shift();
-    if (!next) return;
-    alertVisibleRef.current = true;
-    let dismissed = false;
-    const onDismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      alertVisibleRef.current = false;
-      setTimeout(showNextAlert, 150);
-    };
-    Alert.alert(
-      next.title,
-      next.message,
-      [{ text: 'OK', onPress: onDismiss }],
-      { onDismiss }
-    );
-  }, []);
-
-  const queueAlert = useCallback(
-    (title: string, message: string) => {
-      alertQueueRef.current.push({ title, message });
-      showNextAlert();
-    },
-    [showNextAlert]
-  );
+  const { activeAlert, queueAlert, dismissAlert } = useQueuedAlerts();
 
   const showSourceError = (
     format: 'banner' | 'interstitial' | 'rewarded',
@@ -364,11 +335,47 @@ export default function App() {
           </>
         )}
       </ScrollView>
+      <Modal
+        transparent
+        animationType="none"
+        visible={activeAlert !== null}
+        onRequestClose={dismissAlert}
+      >
+        <View style={styles.alertBackdrop}>
+          <View style={styles.alertDialog}>
+            <Text style={styles.alertTitle}>{activeAlert?.title}</Text>
+            <Text style={styles.alertMessage}>{activeAlert?.message}</Text>
+            <Button title="OK" onPress={dismissAlert} />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  alertBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 32,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  alertDialog: {
+    padding: 24,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+  },
+  alertTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 12,
+    color: '#222',
+  },
+  alertMessage: {
+    fontSize: 15,
+    marginBottom: 20,
+    color: '#333',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: '#f5f5f5',
