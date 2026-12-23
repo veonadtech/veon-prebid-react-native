@@ -1,6 +1,6 @@
 {
   "name": "setupad-prebid-react-native",
-  "version": "0.7.1-yango",
+  "version": "0.7.2-yango",
   "description": "Prebid SDK for React Native",
   "main": "./lib/module/index.js",
   "react-native": "./src/index.tsx",

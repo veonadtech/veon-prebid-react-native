@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 0.7.1-yango
+## 0.7.2-yango
 
 ### Added
 * Banner and interstitial auctions can include Yango on Android and iOS through the optional `yangoAdUnitId` prop. Ad events retain the native source name `yandex`.
